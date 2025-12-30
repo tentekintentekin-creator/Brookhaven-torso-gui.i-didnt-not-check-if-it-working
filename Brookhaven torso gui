@@ -1,0 +1,60 @@
+-- Services
+local TweenService = game:GetService("TweenService")
+
+-- Elements
+local searchBox = script.Parent
+local resultList = searchBox.Parent:WaitForChild("ResultList")
+
+-- Configuration
+local ASSET_THUMBNAIL_URL = "rbxthumb://type=Asset&id=%s&w=150&h=150"
+
+-- Example Torso Data (You can add more IDs here)
+local torsoDatabase = {
+	{name = "Fashion Doll", id = "123456789"},
+	{name = "Woman Torso", id = "123456"},
+	{name = "Man Torso", id = "654321"},
+	{name = "NeoClassic Torso", id = "987654"}
+}
+
+-- Function to Create UI Elements
+local function createButton(torsoName, assetId)
+	local button = Instance.new("ImageButton")
+	button.Name = torsoName
+	button.Size = UDim2.new(0, 100, 0, 100)
+	button.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+	button.Image = string.format(ASSET_THUMBNAIL_URL, assetId)
+	
+	-- Rounded Corners
+	local uiCorner = Instance.new("UICorner")
+	uiCorner.CornerRadius = UDim.new(0, 8)
+	uiCorner.Parent = button
+	
+	button.Parent = resultList
+	
+	-- Click Event
+	button.MouseButton1Click:Connect(function()
+		print("Selected Torso: " .. torsoName .. " | ID: " .. assetId)
+		-- Trigger your wearing/changing event here
+	end)
+end
+
+-- Search Logic
+searchBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		local query = string.lower(searchBox.Text)
+		
+		-- Clear old results
+		for _, child in pairs(resultList:GetChildren()) do
+			if child:IsA("ImageButton") then
+				child:Destroy()
+			end
+		end
+		
+		-- Search in Database
+		for _, data in pairs(torsoDatabase) do
+			if string.find(string.lower(data.name), query) then
+				createButton(data.name, data.id)
+			end
+		end
+	end
+end)
